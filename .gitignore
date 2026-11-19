@@ -1,0 +1,28 @@
+# Local secrets and machine-specific configuration
+**/.env
+!**/.env.example
+.claude/
+
+# Runtime data (may contain private documents)
+app/data/
+app/demo-data/
+app/demo-snapshot/
+app/demo-snapshot-*/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local databases, logs and OS/editor artifacts
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.log
+*.err
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
