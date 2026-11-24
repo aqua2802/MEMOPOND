@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drop My Info · 방향 A 시안</title>
+<style>
+:root{
+  --paper:#1C1410; --surface:#261C16; --surface2:#31251D; --raise:#3B2D23; --line:#4A392C;
+  --ink:#fff; --ink2:#E3D8CC; --ink3:#A8968A;
+  --brand:#D9B77E; --brand-soft:#3A2E1F; --on-brand:#1C1410; --marker:#F1CF5B;
+  --night:#120C09; --guard:#86CFA6; --warn:#F0B060; --danger:#F08A96;
+  --study:#8FA9F0; --team:#EDA45E; --work:#B79CF0; --design:#EE93AE; --life:#8FCFA5; --travel:#72C6D3;
+  --ai:#C9A4FF;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 "Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;height:100vh;overflow:hidden;display:flex}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* 아이콘 레일 */
+.rail{width:72px;background:var(--night);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;margin-bottom:12px}
+.rail button{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:var(--ink3);position:relative;transition:.15s}
+.rail button:hover{background:var(--surface2);color:var(--ink)}
+.rail button.on{background:var(--brand-soft);color:var(--brand)}
+.rail .badge{position:absolute;top:5px;right:4px;min-width:17px;height:17px;border-radius:9px;background:var(--danger);color:#2a0d12;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.rail .sp{flex:1}
+.rail button[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:58px;background:var(--raise);border:1px solid var(--line);padding:3px 10px;border-radius:8px;font-size:12px;white-space:nowrap;z-index:9;color:var(--ink)}
+
+/* 본문 */
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;gap:12px;padding:14px 24px}
+.search{flex:1;max-width:640px;display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:0 18px;height:46px;color:var(--ink3)}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--ink);font:inherit}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{padding:5px 12px;border-radius:999px;color:var(--ink3);display:flex;align-items:center;gap:6px;font-size:13px}
+.seg button.on{background:var(--brand);color:var(--on-brand);font-weight:600}
+.icbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--ink2)}
+.guard{display:flex;align-items:center;gap:6px;color:var(--guard);background:#1E3328;border-radius:999px;padding:6px 12px;font-size:13px}
+.screen{display:none;flex:1;overflow:auto;padding:4px 24px 32px}
+.screen.on{display:block}
+
+/* 칩 */
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--surface2);color:var(--ink2);border:1px solid var(--line)}
+.chip svg{width:13px;height:13px}
+.chip.ai{border-color:var(--ai);color:#E4D2FF;background:rgba(201,164,255,.08)}
+.chip.study{color:var(--study)} .chip.team{color:var(--team)} .chip.work{color:var(--work)} .chip.design{color:var(--design)} .chip.life{color:var(--life)} .chip.travel{color:var(--travel)}
+.chip.d{background:var(--warn);color:#2a1a05;border-color:var(--warn);font-weight:700}
+.chip.d.hot{background:var(--danger);border-color:var(--danger);color:#2a0d12}
+.chip.f{cursor:pointer}
+.chip.f.on{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+
+/* 카드 격자 */
+.grid{column-width:250px;column-gap:16px}
+.card{break-inside:avoid;margin-bottom:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:.18s;cursor:pointer}
+.card:hover{transform:translateY(-3px);border-color:var(--brand)}
+.thumb{width:100%;display:block}
+.cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:9px}
+.cb h4{font-size:15px;font-weight:600;line-height:1.35}
+.meta{display:flex;align-items:center;gap:8px;color:var(--ink3);font-size:12.5px}
+.meta .gap{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.dropcard{border:2px dashed var(--brand);background:var(--brand-soft);min-height:170px;display:grid;place-items:center;text-align:center;color:var(--brand);gap:8px;padding:24px}
+.dropcard:hover{background:#463521}
+.dropcard .big{width:54px;height:54px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;margin:0 auto 8px}
+.dropcard .big svg{width:26px;height:26px}
+.dropcard .row{display:flex;gap:14px;justify-content:center;color:var(--ink2)}
+
+/* 처리 단계 */
+.steps{display:flex;align-items:center;gap:0;padding:6px 2px}
+.step{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);color:var(--ink3);border:1px solid var(--line)}
+.step.done{background:var(--guard);color:#0e2a1a;border-color:var(--guard)}
+.step.now{background:var(--brand);color:var(--on-brand);border-color:var(--brand);animation:pulse 1.4s infinite}
+.bar{flex:1;height:2px;background:var(--line)} .bar.done{background:var(--guard)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,183,126,.6)}100%{box-shadow:0 0 0 12px rgba(217,183,126,0)}}
+
+/* 검색 */
+.res{display:flex;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;cursor:pointer;transition:.15s}
+.res:hover{border-color:var(--brand)}
+.res .th{width:84px;height:84px;border-radius:12px;flex:none;display:grid;place-items:center;color:#fff}
+.res p{color:var(--ink2);font-size:14.5px}
+mark{background:var(--marker);color:#1C1410;border-radius:4px;padding:0 3px}
+.why{display:flex;align-items:center;gap:6px;color:var(--brand);font-size:12.5px;margin-top:6px}
+
+/* 상세 */
+.detail{display:grid;grid-template-columns:1fr 360px;gap:20px;height:100%}
+.orig{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);display:grid;place-items:center;min-height:420px;position:relative;overflow:hidden}
+.orig .tools{position:absolute;top:12px;right:12px;display:flex;gap:8px}
+.panel{display:flex;flex-direction:column;gap:14px}
+.ai-box{border:1.5px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(135deg,var(--brand),var(--ai)) border-box;border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.ai-box .hd{display:flex;align-items:center;gap:8px;color:var(--ai);font-weight:600;font-size:14px}
+.ai-box ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.ai-box li{display:flex;gap:10px;align-items:flex-start;color:var(--ink2)}
+.ai-box li svg{color:var(--brand);margin-top:2px}
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.sec .lb{color:var(--ink3);display:flex;align-items:center;gap:6px;font-size:12.5px}
+.chip .x{opacity:.6;cursor:pointer}
+textarea{background:var(--surface2);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px;min-height:68px;font:inherit;resize:none;outline:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:8px 16px;font-weight:600}
+.btn.p{background:var(--brand);color:var(--on-brand)} .btn.g{background:var(--surface2);border:1px solid var(--line);color:var(--ink2)}
+
+/* 기한 */
+.tl{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;position:relative}
+.days{display:grid;grid-template-columns:repeat(7,1fr);color:var(--ink3);text-align:center;font-size:13px;margin-bottom:10px}
+.days b{display:block;color:var(--ink2);font-size:18px}
+.days .today b{color:var(--brand)}
+.lanes{position:relative;display:flex;flex-direction:column;gap:10px;padding-top:6px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/7 - 1px),var(--line) calc(100%/7 - 1px) calc(100%/7))}
+.tbar{height:40px;border-radius:12px;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:14px;font-weight:600;color:#1C1410;white-space:nowrap}
+.nowline{position:absolute;top:44px;bottom:12px;width:2px;background:var(--brand);box-shadow:0 0 12px var(--brand);z-index:2}
+.nowline::before{content:"";position:absolute;top:-5px;left:-4px;width:10px;height:10px;border-radius:50%;background:var(--brand)}
+.todo{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin-top:10px}
+.todo .ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink3);flex:none}
+.todo .t{flex:1}
+
+/* 자료 공간 */
+.space{position:relative;height:100%;min-height:520px;background:radial-gradient(ellipse at 50% 40%,#2A1E17,var(--night) 70%);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.space svg.g{width:100%;height:100%;stroke:none;fill:none}
+.space .legend{position:absolute;left:16px;bottom:16px;background:rgba(18,12,9,.8);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.space .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.space .zoom{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;gap:6px;background:rgba(18,12,9,.8);border:1px solid var(--line);border-radius:999px;padding:4px 6px;font-size:13px}
+.space .zoom button{width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
+.space .zoom button:hover{background:var(--raise)}
+.space .filters{position:absolute;left:16px;top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.space .mode{position:absolute;right:16px;top:16px}
+.prev{position:absolute;right:16px;top:64px;width:260px;background:var(--surface);border:1px solid var(--brand);border-radius:var(--r);overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.node{cursor:pointer}
+.node circle.c{transition:.2s}
+.node:hover circle.c{filter:brightness(1.25)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-lib" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></symbol>
+<symbol id="i-space" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="3"/><path d="M8 8l8-1M7 9l4 7M17 8l-4 8"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7h18v4H3zM5 11v9h14v-9M10 15h4"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></symbol>
+<symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></symbol>
+<symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol>
+<symbol id="i-flat" viewBox="0 0 24 24"><circle cx="7" cy="12" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/><path d="M9 11l6-3M9 13l6 3"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8M4 4v5h5"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/></symbol>
+</defs></svg>
+
+<nav class="rail" id="rail">
+  <div class="logo"><svg><use href="#i-drop"/></svg></div>
+  <button data-go="lib" data-tip="라이브러리" class="on"><svg><use href="#i-lib"/></svg></button>
+  <button data-go="search" data-tip="검색"><svg><use href="#i-search"/></svg></button>
+  <button data-go="detail" data-tip="자료 상세"><svg><use href="#i-note"/></svg></button>
+  <button data-go="due" data-tip="할 일 · 기한"><svg><use href="#i-cal"/></svg><span class="badge">3</span></button>
+  <button data-go="space" data-tip="내 자료 공간"><svg><use href="#i-space"/></svg></button>
+  <button data-tip="학업 모드"><svg><use href="#i-cap"/></svg></button>
+  <div class="sp"></div>
+  <button data-tip="보관함"><svg><use href="#i-box"/></svg></button>
+</nav>
+
+<main>
+  <div class="top">
+    <div class="search"><svg><use href="#i-search"/></svg><input id="q" placeholder="기억나는 단서로 찾기" value=""></div>
+    <div class="seg" id="mode"><button class="on" title="키워드"><svg style="width:15px;height:15px"><use href="#i-tag"/></svg>글자</button><button title="의미로 찾기"><svg style="width:15px;height:15px"><use href="#i-spark"/></svg>의미</button></div>
+    <div class="guard"><svg style="width:16px;height:16px"><use href="#i-shield"/></svg>보호 중</div>
+    <div class="icbtn" title="오늘 다시 볼 자료"><svg><use href="#i-redo"/></svg></div>
+  </div>
+
+  <!-- 라이브러리(홈) -->
+  <section class="screen on" id="lib">
+    <div class="chips" style="margin:0 0 16px">
+      <span class="chip f on">전체</span>
+      <span class="chip f study"><svg><use href="#i-cap"/></svg>학업</span>
+      <span class="chip f team">팀플</span>
+      <span class="chip f work">일</span>
+      <span class="chip f design">디자인</span>
+      <span class="chip f life">생활</span>
+      <span class="chip f travel">여행</span>
+    </div>
+    <div class="grid">
+      <div class="card dropcard"><div><div class="big"><svg><use href="#i-plus"/></svg></div>
+        <div class="row"><svg><use href="#i-img"/></svg><svg><use href="#i-pdf"/></svg><svg><use href="#i-link"/></svg><svg><use href="#i-note"/></svg></div></div></div>
+
+      <div class="card">
+        <div class="cb">
+          <div class="meta"><svg style="width:15px;height:15px"><use href="#i-spark"/></svg><span>읽는 중</span></div>
+          <div class="steps">
+            <div class="step done"><svg style="width:16px;height:16px"><use href="#i-eye"/></svg></div><div class="bar done"></div>
+            <div class="step now"><svg style="width:16px;height:16px"><use href="#i-tag"/></svg></div><div class="bar"></div>
+            <div class="step"><svg style="width:16px;height:16px"><use href="#i-note"/></svg></div><div class="bar"></div>
+            <div class="step"><svg style="width:16px;height:16px"><use href="#i-box"/></svg></div>
+          </div>
+          <div class="meta"><svg style="width:15px;height:15px"><use href="#i-pdf"/></svg>경영학원론_3주차.pdf</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="thumb" style="height:150px;background:linear-gradient(135deg,#ABC1D1,#8aa3b6);display:grid;place-items:center">
+          <div style="background:#FAE24C;color:#2b2500;border-radius:14px;padding:8px 12px;font-size:13px;max-width:70%">금요일까지 발표자료 공유해줘~</div></div>
+        <div class="cb"><h4>팀플 단톡 캡처</h4>
+          <div class="chips"><span class="chip ai"><svg><use href="#i-spark"/></svg>할 일 2</span><span class="chip d hot">D-2</span><span class="chip team">팀플</span></div>
+          <div class="meta"><svg style="width:15px;height:15px"><use href="#i-chat"/></svg>카카오톡<span class="gap"></span>오늘</div></div>
+      </div>
+
+      <div class="card">
+        <div class="thumb" style="height:210px;background:linear-gradient(160deg,#3b5b8a,#1d2a44 60%,#0f1626);display:grid;place-items:center;color:#dce7ff"><svg style="width:54px;height:54px"><use href="#i-pdf"/></svg></div>
+        <div class="cb"><h4>마케팅 4P 정리 강의자료</h4>
+          <div class="chips"><span class="chip ai"><svg><use href="#i-spark"/></svg>마케팅</span><span class="chip ai"><svg><use href="#i-spark"/></svg>중간고사</span><span class="chip study">학업</span></div>
+          <div class="meta"><svg style="width:15px;height:15px"><use href="#i-pdf"/></svg>PDF<span class="gap"></span>11월 22일<svg style="width:15px;height:15px"><use href="#i-star"/></svg></div></div>
+      </div>
+
+      <div class="card">
+        <div class="cb"><div class="meta"><svg style="width:15px;height:15px"><use href="#i-note"/></svg>메모</div>
+          <h4>면접 질문 정리</h4><p style="color:var(--ink2);font-size:14px">1. 지원 동기를 한 문장으로 / 2. 팀플에서 갈등을 푼 경험 …</p>
+          <div class="chips"><span class="chip ai"><svg><use href="#i-spark"/></svg>면접</span><span class="chip work">일</span></div>
+          <div class="meta">11월 20일</div></div>
+      </div>
+
+      <div class="card">
+        <div class="thumb" style="height:140px;background:linear-gradient(120deg,#EE93AE,#F0B060)"></div>
+        <div class="cb"><h4>포트폴리오 레이아웃 참고</h4>
+          <div class="chips"><span class="chip ai"><svg><use href="#i-spark"/></svg>레이아웃</span><span class="chip design">디자인</span></div>
+          <div class="meta"><svg style="width:15px;height:15px"><use href="#i-link"/></svg>behance.net<span class="gap"></span>11월 18일</div></div>
+      </div>
+
+      <div class="card">
+        <div class="thumb" style="height:180px;background:linear-gradient(200deg,#72C6D3,#2c6a74 70%)"></div>
+        <div class="cb"><h4>오사카 3박 4일 일정</h4>
+          <div class="chips"><span class="chip ai"><svg><use href="#i-spark"/></svg>항공권</span><span class="chip travel">여행</span><span class="chip d">D-21</span></div>
+          <div class="meta"><svg style="width:15px;height:15px"><use href="#i-img"/></svg>스크린샷<span class="gap"></span>11월 10일</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 검색 -->
+  <section class="screen" id="search">
+    <div class="chips" style="margin:0 0 14px">
+      <span class="chip f on"><svg><use href="#i-spark"/></svg>의미 검색</span>
+      <span class="chip f"><svg><use href="#i-img"/></svg></span><span class="chip f"><svg><use href="#i-pdf"/></svg></span><span class="chip f"><svg><use href="#i-link"/></svg></span><span class="chip f"><svg><use href="#i-chat"/></svg></span>
+      <span class="chip f"><svg><use href="#i-clock"/></svg>이번 달</span>
+    </div>
+    <div class="res"><div class="th" style="background:linear-gradient(135deg,#ABC1D1,#7e97ab)"><svg style="width:34px;height:34px"><use href="#i-chat"/></svg></div>
+      <div style="flex:1"><div class="chips" style="margin-bottom:6px"><span class="chip team">팀플</span><span class="chip d hot">D-2</span></div>
+        <p>…발표자료는 <mark>금요일까지</mark> 공유해줘~ 슬라이드는 내가 <mark>마무리</mark>할게…</p>
+        <div class="why"><svg style="width:15px;height:15px"><use href="#i-spark"/></svg>기한과 같은 뜻의 말이 있어요</div></div>
+      <div class="meta" style="align-self:flex-start">오늘</div></div>
+    <div class="res"><div class="th" style="background:linear-gradient(160deg,#3b5b8a,#1d2a44)"><svg style="width:34px;height:34px"><use href="#i-pdf"/></svg></div>
+      <div style="flex:1"><div class="chips" style="margin-bottom:6px"><span class="chip study">학업</span></div>
+        <p>…과제 <mark>제출 마감</mark>은 12월 5일 자정이며 <mark>지각</mark> 시 감점…</p>
+        <div class="why"><svg style="width:15px;height:15px"><use href="#i-pdf"/></svg>PDF 3쪽 본문에서 찾았어요</div></div>
+      <div class="meta" style="align-self:flex-start">11월 22일</div></div>
+    <div class="res"><div class="th" style="background:linear-gradient(135deg,#B79CF0,#6a4fb0)"><svg style="width:34px;height:34px"><use href="#i-note"/></svg></div>
+      <div style="flex:1"><div class="chips" style="margin-bottom:6px"><span class="chip work">일</span></div>
+        <p>…<mark>마감</mark> 전에 교수님께 한 번 더 확인 메일 보내기…</p>
+        <div class="why"><svg style="width:15px;height:15px"><use href="#i-note"/></svg>내 메모에서 찾았어요</div></div>
+      <div class="meta" style="align-self:flex-start">11월 19일</div></div>
+  </section>
+
+  <!-- 상세 -->
+  <section class="screen" id="detail">
+    <div class="detail">
+      <div class="orig">
+        <div class="tools"><span class="icbtn" title="원본 열기"><svg><use href="#i-open"/></svg></span><span class="icbtn" title="즐겨찾기"><svg><use href="#i-star"/></svg></span><span class="icbtn" title="보관"><svg><use href="#i-box"/></svg></span></div>
+        <div style="width:min(70%,360px);aspect-ratio:3/4;border-radius:14px;background:linear-gradient(160deg,#ABC1D1,#7e97ab);display:flex;flex-direction:column;gap:14px;padding:22px;justify-content:center">
+          <div style="background:#fff;color:#222;border-radius:14px;padding:10px 14px;width:80%;font-size:14px">내일 발표 준비 다 됐어?</div>
+          <div style="background:#FAE24C;color:#2b2500;border-radius:14px;padding:10px 14px;width:80%;align-self:flex-end;font-size:14px">금요일까지 자료 공유할게요</div>
+          <div style="background:#fff;color:#222;border-radius:14px;padding:10px 14px;width:60%;font-size:14px">참고문헌 정리도 부탁!</div></div>
+      </div>
+      <div class="panel">
+        <div class="ai-box">
+          <div class="hd"><svg><use href="#i-spark"/></svg>AI 정리</div>
+          <ul>
+            <li><svg><use href="#i-check"/></svg><span>발표자료 공유 <span class="chip d hot" style="margin-left:6px">D-2</span></span></li>
+            <li><svg><use href="#i-check"/></svg><span>참고문헌 정리 <span class="chip d" style="margin-left:6px">D-5</span></span></li>
+          </ul>
+          <div class="chips"><span class="chip team">팀플</span><span class="chip ai">경영학원론 <svg class="x"><use href="#i-x"/></svg></span><span class="chip ai">발표 <svg class="x"><use href="#i-x"/></svg></span><span class="chip" style="border-style:dashed"><svg><use href="#i-plus"/></svg></span></div>
+        </div>
+        <div class="sec"><div class="lb"><svg style="width:15px;height:15px"><use href="#i-shield"/></svg>이름·번호 가림 2곳 <span style="flex:1"></span><svg style="width:15px;height:15px"><use href="#i-eye"/></svg></div></div>
+        <div class="sec"><div class="lb"><svg style="width:15px;height:15px"><use href="#i-note"/></svg>메모</div><textarea></textarea></div>
+        <div style="display:flex;gap:10px"><button class="btn p" style="flex:1"><svg style="width:18px;height:18px"><use href="#i-cal"/></svg>할 일에 담기</button><button class="btn g" title="다시 정리"><svg style="width:18px;height:18px"><use href="#i-redo"/></svg></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 기한 -->
+  <section class="screen" id="due">
+    <div class="tl">
+      <div class="days">
+        <div>월<b>24</b></div><div class="today">화<b>25</b></div><div>수<b>26</b></div><div>목<b>27</b></div><div>금<b>28</b></div><div>토<b>29</b></div><div>일<b>30</b></div>
+      </div>
+      <div class="lanes" style="min-height:230px">
+        <div class="nowline" style="left:calc(100%/7*1.35)"></div>
+        <div class="tbar" style="background:var(--team);width:calc(100%/7*3.8);margin-left:calc(100%/7*0.1)"><svg style="width:16px;height:16px"><use href="#i-chat"/></svg>발표자료 공유<span class="chip d hot" style="margin-left:auto">D-3</span></div>
+        <div class="tbar" style="background:var(--study);width:calc(100%/7*2.6);margin-left:calc(100%/7*2.2)"><svg style="width:16px;height:16px"><use href="#i-pdf"/></svg>과제 제출<span class="chip d" style="margin-left:auto">D-5</span></div>
+        <div class="tbar" style="background:var(--work);width:calc(100%/7*2.2);margin-left:calc(100%/7*0.8)"><svg style="width:16px;height:16px"><use href="#i-note"/></svg>메일 확인</div>
+        <div class="tbar" style="background:var(--travel);width:calc(100%/7*1.8);margin-left:calc(100%/7*4.9)"><svg style="width:16px;height:16px"><use href="#i-img"/></svg>항공권 결제</div>
+      </div>
+    </div>
+    <div class="todo"><div class="ck"></div><svg style="color:var(--team)"><use href="#i-chat"/></svg><div class="t">발표자료 공유</div><span class="chip d hot">D-2</span></div>
+    <div class="todo"><div class="ck"></div><svg style="color:var(--study)"><use href="#i-pdf"/></svg><div class="t">과제 제출</div><span class="chip d">D-5</span></div>
+    <div class="todo"><div class="ck"></div><svg style="color:var(--travel)"><use href="#i-img"/></svg><div class="t">항공권 결제</div><span class="chip">D-21</span></div>
+  </section>
+
+  <!-- 자료 공간 -->
+  <section class="screen" id="space" style="padding-bottom:24px">
+    <div class="space">
+      <div class="filters"><span class="chip f on">전체</span><span class="chip f study">학업</span><span class="chip f team">팀플</span><span class="chip f design">디자인</span><span class="chip f travel">여행</span></div>
+      <div class="mode seg"><button><svg style="width:15px;height:15px"><use href="#i-flat"/></svg>2D</button><button class="on"><svg style="width:15px;height:15px"><use href="#i-cube"/></svg>3D</button></div>
+      <svg class="g" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid slice" id="graph"></svg>
+      <div class="legend"><div><i style="background:var(--study)"></i>학업</div><div><i style="background:var(--team)"></i>팀플</div><div><i style="background:var(--design)"></i>디자인</div><div><i style="background:var(--travel)"></i>여행</div></div>
+      <div class="zoom"><button><svg style="width:16px;height:16px"><use href="#i-minus"/></svg></button><span>150%</span><button><svg style="width:16px;height:16px"><use href="#i-plus"/></svg></button><button title="처음으로"><svg style="width:16px;height:16px"><use href="#i-redo"/></svg></button></div>
+      <div class="prev">
+        <div style="height:96px;background:linear-gradient(160deg,#3b5b8a,#1d2a44);display:grid;place-items:center"><svg style="width:36px;height:36px"><use href="#i-pdf"/></svg></div>
+        <div class="cb"><h4>마케팅 4P 정리</h4><div class="chips"><span class="chip ai"><svg><use href="#i-spark"/></svg>중간고사</span><span class="chip study">학업</span></div>
+          <div class="meta"><svg style="width:15px;height:15px"><use href="#i-link"/></svg>연결 7<span class="gap"></span><span class="chip f on">주변만 보기</span></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// 화면 전환
+const rail=document.getElementById('rail');
+rail.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-go]'); if(!b) return;
+  rail.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===b.dataset.go));
+});
+// 검색창 입력 → 검색 화면
+const q=document.getElementById('q');
+q.addEventListener('keydown',e=>{ if(e.key==='Enter'){ rail.querySelector('[data-go=search]').click(); }});
+// 칩 필터 토글
+document.querySelectorAll('.chip.f').forEach(c=>c.addEventListener('click',()=>{
+  const p=c.parentElement; if(p.classList.contains('filters')||p.classList.contains('chips')) {
+    if(c.textContent.trim()==='주변만 보기') return c.classList.toggle('on');
+    p.querySelectorAll('.chip.f').forEach(x=>x.classList.remove('on')); c.classList.add('on');
+  }}));
+// 의미/글자 토글
+document.querySelectorAll('#mode button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#mode button').forEach(x=>x.classList.remove('on'));b.classList.add('on');}));
+// 그래프
+const C={study:'#8FA9F0',team:'#EDA45E',design:'#EE93AE',travel:'#72C6D3'};
+const nodes=[
+ {id:0,x:450,y:260,r:34,c:'study',n:7,sel:1},
+ {id:1,x:300,y:170,r:22,c:'study',n:4},{id:2,x:330,y:350,r:18,c:'study',n:3},{id:3,x:590,y:180,r:24,c:'team',n:5},
+ {id:4,x:640,y:330,r:16,c:'team',n:2},{id:5,x:180,y:260,r:15,c:'design',n:2},{id:6,x:480,y:90,r:17,c:'design',n:3},
+ {id:7,x:760,y:230,r:14,c:'travel',n:2},{id:8,x:520,y:430,r:19,c:'travel',n:3},{id:9,x:240,y:420,r:12,c:'study',n:1},{id:10,x:700,y:110,r:12,c:'team',n:1}];
+const edges=[[0,1],[0,2],[0,3],[1,5],[3,4],[3,10],[0,6],[6,5],[3,7],[0,8],[8,7],[2,9]];
+let s='';
+edges.forEach(([a,b])=>{const A=nodes[a],B=nodes[b];s+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#6b5444" stroke-opacity=".7" stroke-width="1.5"/>`});
+nodes.forEach(n=>{
+  s+=`<g class="node" style="animation:float ${4+n.id%3}s ease-in-out infinite">`+
+     (n.sel?`<circle cx="${n.x}" cy="${n.y}" r="${n.r+10}" fill="none" stroke="#D9B77E" stroke-width="2" stroke-dasharray="4 5"/>`:'')+
+     `<circle class="c" cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${C[n.c]}" fill-opacity=".9"/>`+
+     `<circle cx="${n.x+n.r*0.7}" cy="${n.y-n.r*0.7}" r="9" fill="#F08A96"/><text x="${n.x+n.r*0.7}" y="${n.y-n.r*0.7+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#2a0d12">${n.n}</text></g>`;
+});
+document.getElementById('graph').innerHTML=s;
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>아이콘 비교</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#1C1410;color:#fff;font:15px/1.5 "Malgun Gothic",system-ui,sans-serif;padding:24px 28px}
+h1{font-size:20px;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+.col{background:#261C16;border-radius:16px;padding:16px}
+.col h2{font-size:15px;color:#D9B77E;margin-bottom:12px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav div{display:flex;align-items:center;gap:12px;padding:7px 12px;border-radius:10px;color:#E3D8CC}
+.nav div.on{background:#3A2E1F;color:#D9B77E}
+table{width:100%;border-collapse:collapse;background:#261C16;border-radius:16px;overflow:hidden}
+th,td{padding:8px 16px;text-align:left;border-bottom:1px solid #31251D}
+th{color:#D9B77E;font-size:14px}
+td:first-child{color:#A8968A;width:16%}
+.pair{display:flex;align-items:center;gap:22px;color:#E3D8CC}
+svg.i{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;flex:none;width:18px;height:18px}
+svg.i .f{fill:currentColor;fill-opacity:.22;stroke:none}
+.orig svg.i{stroke-width:1.6}
+.mine svg.i{stroke-width:2}
+.luc svg{width:18px;height:18px;stroke-width:2;flex:none}
+td .pair svg:first-child{width:32px;height:32px}
+</style>
+</head>
+<body>
+<h1>아이콘 비교</h1>
+<div class="cols">
+  <div class="col orig"><h2>A. 원래 프로토타입</h2><div class="nav" id="navA"></div></div>
+  <div class="col mine"><h2>B. 새로 그린 것 (지금 적용)</h2><div class="nav" id="navB"></div></div>
+  <div class="col luc"><h2>C. Lucide</h2><div class="nav" id="navC"></div></div>
+</div>
+<table><thead><tr><th>용도 (큰 크기 · 작은 크기)</th><th>A. 원래</th><th>B. 새로 그린 것</th><th>C. Lucide</th></tr></thead><tbody id="tb"></tbody></table>
+
+<script src="../prototype/icons.js"></script>
+<script>const ORIG = Object.assign({}, window.DMI_ICONS);</script>
+<script src="prototype-new/icons.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+const MINE = window.DMI_ICONS, FILLS = window.DMI_ICON_FILLS || {};
+// [설명, 원래 이름, 새 이름, Lucide 이름]
+const ROWS = [
+ ['드롭','drop','drop','droplet'], ['처리 현황','pending','pending','loader'], ['라이브러리','library','library','layout-dashboard'],
+ ['내 자료 공간','space','space','waypoints'], ['내 문서','mydoc','mydoc','file-pen'], ['학업','study','study','graduation-cap'],
+ ['할 일·기한','clock','cal','calendar-clock'], ['보관함','lock','lock','lock'], ['가져오기','import','import','archive'],
+ ['검색','search','search','search'], ['문서','doc','doc','file-text'], ['사진','photo','photo','image'],
+ ['카톡','chat','chat','message-square'], ['링크','link','link','link'], ['보호','shield','shield','shield-check']
+];
+const a = n => `<svg class="i" viewBox="0 0 24 24"><path d="${ORIG[n] || ORIG.doc}"/></svg>`;
+const b = n => `<svg class="i" viewBox="0 0 24 24">${FILLS[n] ? `<path class="f" d="${FILLS[n]}"/>` : ''}<path d="${MINE[n] || MINE.doc}"/></svg>`;
+const c = n => `<i data-lucide="${n}"></i>`;
+const nav = ROWS.slice(0, 9);
+const item = (svg, label, i) => `<div class="${i === 0 ? 'on' : ''}">${svg}${label}</div>`;
+navA.innerHTML = nav.map((r, i) => item(a(r[1]), r[0], i)).join('');
+navB.innerHTML = nav.map((r, i) => item(b(r[2]), r[0], i)).join('');
+navC.innerHTML = nav.map((r, i) => item(c(r[3]), r[0], i)).join('');
+tb.innerHTML = ROWS.map(r => `<tr><td>${r[0]}</td><td class="orig"><div class="pair">${a(r[1])}${a(r[1])}</div></td><td class="mine"><div class="pair">${b(r[2])}${b(r[2])}</div></td><td class="luc"><div class="pair">${c(r[3])}${c(r[3])}</div></td></tr>`).join('');
+lucide.createIcons();
+</script>
+</body>
+</html>

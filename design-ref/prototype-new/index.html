@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1C1410">
+  <title>Drop My Info</title>
+  <meta name="description" content="드롭하면 AI가 읽고 분류하고 요약하는 나만의 검색엔진 · HTML 모델하우스(더미 데이터)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="logo" href="#/home" aria-label="Drop My Info 홈"><span class="logo-mark" aria-hidden="true"></span><span>Drop My Info</span></a>
+      <form class="search-top" id="searchForm" role="search">
+        <span id="searchIco"></span>
+        <input id="searchInput" type="search" placeholder="기억나는 대로" aria-label="자료 검색" autocomplete="off">
+        <kbd>/</kbd>
+      </form>
+      <div class="top-actions">
+        <button class="ai-badge" id="aiBadge" type="button" title="AI 구독 연결 상태"><span class="dot"></span><span class="txt">Claude</span></button>
+      </div>
+      <span class="route-line" id="routeLine" aria-hidden="true"></span>
+    </header>
+    <nav class="sidebar nav" id="sidebar" aria-label="주 메뉴"></nav>
+    <main id="main" tabindex="-1"></main>
+    <nav class="tabbar nav" id="tabbar" aria-label="하단 메뉴"></nav>
+  </div>
+  <div class="drop-overlay" id="dropOverlay" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="filePick" multiple hidden>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="icons.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="lucide-map.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

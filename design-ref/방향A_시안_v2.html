@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drop My Info · 방향 A 시안 v2</title>
+<style>
+:root{
+  --paper:#1C1410; --surface:#261C16; --surface2:#31251D; --raise:#3B2D23; --line:#3d2f24;
+  --ink:#fff; --ink2:#E3D8CC; --ink3:#A8968A;
+  --brand:#D9B77E; --brand-soft:#3A2E1F; --on-brand:#1C1410; --marker:#F1CF5B;
+  --night:#120C09; --guard:#86CFA6; --warn:#F0B060; --danger:#F08A96; --ai:#C9A4FF;
+  --study:#8FA9F0; --team:#EDA45E; --design:#EE93AE; --travel:#72C6D3; --work:#B79CF0;
+}
+html,body{height:100%}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 "Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;display:flex;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* 아이콘: 둥근 굵은 선 + 살짝 어긋난 색 면 */
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;flex:none;overflow:visible}
+svg.i .f{fill:currentColor;fill-opacity:.22;stroke:none}
+svg.s{width:18px;height:18px}
+
+/* 레일 */
+.rail{width:76px;background:var(--night);display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 0}
+.logo{width:44px;height:44px;border-radius:15px 15px 15px 6px;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;margin-bottom:18px}
+.logo svg.i .f{fill-opacity:.25}
+.rail button{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;color:var(--ink3);position:relative;transition:.18s}
+.rail button:hover{color:var(--ink);background:var(--surface)}
+.rail button.on{color:var(--brand);background:var(--brand-soft)}
+.rail button.on svg.i .f{fill-opacity:.4}
+.rail .dot{position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--danger)}
+.rail .sp{flex:1}
+.rail button[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:62px;background:var(--raise);padding:4px 11px;border-radius:9px;font-size:12.5px;white-space:nowrap;z-index:9;color:var(--ink)}
+
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{display:flex;justify-content:center;padding:22px 32px 14px}
+.search{width:100%;max-width:560px;display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:999px;padding:0 22px;height:52px;color:var(--ink3);transition:.18s}
+.search:focus-within{background:var(--surface2);outline:2px solid var(--brand)}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:16px}
+.search input::placeholder{color:var(--ink3)}
+.screen{display:none;flex:1;overflow:auto;padding:12px 40px 40px}
+.screen.on{display:block}
+
+/* 칩 */
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 11px;border-radius:999px;background:var(--surface2);color:var(--ink2)}
+.chip svg.i{width:14px;height:14px}
+.chip.ai{background:rgba(201,164,255,.12);color:#E4D2FF}
+.chip.d{background:var(--warn);color:#2a1a05;font-weight:700}
+.chip.d.hot{background:var(--danger);color:#2a0d12}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+
+/* 카드 */
+.grid{column-width:260px;column-gap:20px;max-width:1100px;margin:0 auto}
+.card{break-inside:avoid;margin-bottom:20px;background:var(--surface);border-radius:22px;overflow:hidden;transition:.2s;cursor:pointer}
+.card:hover{transform:translateY(-4px);background:var(--surface2)}
+.thumb{width:100%;display:grid;place-items:center}
+.cb{padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px}
+.cb h4{font-size:16px;font-weight:600;line-height:1.35}
+.src{display:flex;align-items:center;gap:7px;color:var(--ink3);font-size:13px}
+
+.drop{background:transparent;border:2px dashed var(--line);min-height:190px;display:grid;place-items:center;color:var(--brand);text-align:center}
+.drop:hover{border-color:var(--brand);background:var(--brand-soft)}
+.drop .blob{width:64px;height:64px;border-radius:50% 50% 50% 14%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;transform:rotate(-8deg)}
+.drop .blob svg.i{width:30px;height:30px;transform:rotate(8deg)}
+.drop .blob svg.i .f{fill-opacity:.25}
+
+/* 처리 단계 */
+.steps{display:flex;align-items:center;padding:4px 0 2px}
+.step{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);color:var(--ink3)}
+.step svg.i{width:18px;height:18px}
+.step.done{background:var(--guard);color:#0e2a1a}
+.step.now{background:var(--brand);color:var(--on-brand);}
+.bar{flex:1;height:3px;border-radius:2px;background:var(--surface2)} .bar.done{background:var(--guard)}
+
+/* 검색 결과 */
+.list{max-width:720px;margin:8px auto 0;display:flex;flex-direction:column;gap:14px}
+.res{display:flex;gap:18px;background:var(--surface);border-radius:22px;padding:18px;cursor:pointer;transition:.18s}
+.res:hover{background:var(--surface2)}
+.res .th{width:72px;height:72px;border-radius:18px;flex:none;display:grid;place-items:center;color:#fff}
+.res p{font-size:16px;color:var(--ink2);line-height:1.6}
+mark{background:var(--marker);color:#1C1410;border-radius:5px;padding:1px 4px}
+.why{display:flex;align-items:center;gap:7px;color:var(--ink3);font-size:13px;margin-top:8px}
+
+/* 상세 */
+.detail{display:grid;grid-template-columns:1fr 340px;gap:28px;max-width:1000px;margin:0 auto;align-items:start}
+.orig{background:var(--surface);border-radius:26px;display:grid;place-items:center;padding:40px;min-height:460px}
+.panel{display:flex;flex-direction:column;gap:18px}
+.ai-box{border:2px solid var(--ai);background:var(--paper);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.ai-box .hd{color:var(--ai);display:flex}
+.todo{display:flex;align-items:center;gap:12px;font-size:16px}
+.todo .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink3);flex:none}
+textarea{background:var(--surface);border:0;border-radius:18px;color:var(--ink);padding:14px 16px;min-height:90px;font:inherit;resize:none;outline:0;width:100%}
+textarea:focus{outline:2px solid var(--brand)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;padding:13px;font-weight:600;background:var(--brand);color:var(--on-brand);font-size:16px}
+.btn svg.i .f{fill-opacity:.25}
+
+/* 기한 */
+.tl{max-width:900px;margin:8px auto 0;background:var(--surface);border-radius:26px;padding:26px 28px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:var(--ink3);font-size:14px;margin-bottom:18px}
+.days b{display:block;font-size:20px;color:var(--ink2);font-weight:600}
+.days .today b{color:var(--brand)}
+.lanes{position:relative;display:flex;flex-direction:column;gap:14px;padding:6px 0}
+.tbar{height:48px;border-radius:16px;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:15px;font-weight:600;color:#1C1410}
+.nowline{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--brand);z-index:2;border-radius:2px}
+.nowline::before{content:"";position:absolute;top:-4px;left:-4px;width:10px;height:10px;border-radius:50%;background:var(--brand)}
+
+/* 공간 */
+.space{position:relative;height:calc(100vh - 150px);min-height:480px;background:var(--night);border-radius:28px;overflow:hidden}
+.space svg.g{width:100%;height:100%}
+.legend{position:absolute;left:22px;bottom:20px;display:flex;gap:16px;font-size:13px;color:var(--ink2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.prev{position:absolute;right:22px;top:22px;width:250px;background:var(--surface);border-radius:22px;overflow:hidden;}
+.node{cursor:pointer}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (max-width:760px){.detail{grid-template-columns:1fr}.screen{padding:12px 16px 32px}.prev{display:none}}
+</style>
+</head>
+<body>
+<script>
+// 아이콘 스프라이트: 같은 도형을 한 번 더 어긋나게 깔아 "물방울이 떨어진 자국" 느낌을 낸다
+const ci=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
+const D='M12 3.5c3.2 4 5.2 6.6 5.2 9.2a5.2 5.2 0 01-10.4 0c0-2.6 2-5.2 5.2-9.2z';
+const PG='M6 3h8.5L19 7.5V21H6z', SH='M12 3.5l7.5 2.8v5.7c0 4.6-3.2 7.4-7.5 8.5-4.3-1.1-7.5-3.9-7.5-8.5V6.3z', SP='M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-1.9z', TG='M3.5 11.5V4.5h7l10 10-7 7z';
+// [선, 안쪽 채움]  닫힌 도형 안쪽만 연하게 채운다
+const P={
+ drop:[D,D], lib:['M4 4h7v9H4zM14 4h6v5h-6zM14 12h6v8h-6zM4 16h7v4H4z','M4 4h7v9H4z'],
+ search:[ci(11,11,7)+'M16.5 16.5L21 21',ci(11,11,7)], cal:['M4 6h16v14H4zM4 11h16M8 3v4M16 3v4','M4 11h16v9H4z'],
+ space:[ci(6.5,7,2.7)+ci(18,8,2.2)+ci(12,17.5,3)+'M9 8l7 .5M8 9.5l2.5 5.3M16.8 10l-3.3 5.5',ci(12,17.5,3)],
+ cap:['M2.5 9.5L12 5l9.5 4.5L12 14zM6.5 11.5v4.5c0 1.4 2.5 2.7 5.5 2.7s5.5-1.3 5.5-2.7v-4.5','M2.5 9.5L12 5l9.5 4.5L12 14z'],
+ box:['M3.5 7h17v4h-17zM5.5 11v8.5h13V11M10 15h4','M3.5 7h17v4h-17z'], pdf:[PG+'M14 3v5h5',PG],
+ img:['M4 5h16v14H4z'+ci(8.5,10.5,1.8)+'M20 15l-5-5-9 9','M4 5h16v14H4z'], chat:['M4 5h16v11H10l-4.5 4v-4H4z','M4 5h16v11H10l-4.5 4v-4H4z'],
+ note:['M5 4h14v16H5zM9 9h6M9 13h6M9 17h3','M5 4h14v16H5z'],
+ link:['M10 14.5a4 4 0 005.6 0l3-3a4 4 0 00-5.6-5.6l-1 1M14 9.5a4 4 0 00-5.6 0l-3 3a4 4 0 005.6 5.6l1-1',''],
+ spark:[SP,SP], shield:[SH+'M9 12l2.2 2.2L15.5 10',SH], eye:['M2.5 12s3.6-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.6 6.5-9.5 6.5S2.5 12 2.5 12z'+ci(12,12,2.5),''],
+ tag:[TG+ci(7.5,8.5,1),TG], plus:['M12 5v14M5 12h14',''], x:['M6 6l12 12M18 6L6 18',''],
+ redo:['M4.5 12a7.5 7.5 0 107.5-7.5M4.5 4v5h5',''], open:['M14 4h6v6M20 4l-9 9M18 14v6H4V6h6','']
+};
+let sp='<svg width="0" height="0" style="position:absolute"><defs>';
+for(const k in P){sp+=`<symbol id="i-${k}" viewBox="0 0 24 24">${P[k][1]?`<path class="f" d="${P[k][1]}"/>`:''}<path d="${P[k][0]}"/></symbol>`}
+document.body.insertAdjacentHTML('afterbegin',sp+'</defs></svg>');
+</script>
+
+<nav class="rail" id="rail">
+  <div class="logo"><svg class="i"><use href="#i-drop"/></svg></div>
+  <button data-go="lib" data-tip="라이브러리" class="on"><svg class="i"><use href="#i-lib"/></svg></button>
+  <button data-go="search" data-tip="검색"><svg class="i"><use href="#i-search"/></svg></button>
+  <button data-go="detail" data-tip="자료 상세"><svg class="i"><use href="#i-note"/></svg></button>
+  <button data-go="due" data-tip="할 일 · 기한"><svg class="i"><use href="#i-cal"/></svg><span class="dot"></span></button>
+  <button data-go="space" data-tip="내 자료 공간"><svg class="i"><use href="#i-space"/></svg></button>
+  <div class="sp"></div>
+  <button data-tip="학업 모드"><svg class="i"><use href="#i-cap"/></svg></button>
+  <button data-tip="보관함"><svg class="i"><use href="#i-box"/></svg></button>
+</nav>
+
+<main>
+  <div class="top"><div class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="기억나는 단서로 찾기"></div></div>
+
+  <!-- 라이브러리 -->
+  <section class="screen on" id="lib">
+    <div class="grid">
+      <div class="card drop"><div><div class="blob"><svg class="i"><use href="#i-plus"/></svg></div></div></div>
+
+      <div class="card"><div class="cb">
+        <div class="steps">
+          <div class="step done"><svg class="i"><use href="#i-eye"/></svg></div><div class="bar done"></div>
+          <div class="step now"><svg class="i"><use href="#i-tag"/></svg></div><div class="bar"></div>
+          <div class="step"><svg class="i"><use href="#i-note"/></svg></div><div class="bar"></div>
+          <div class="step"><svg class="i"><use href="#i-box"/></svg></div>
+        </div>
+        <div class="src"><svg class="i s"><use href="#i-pdf"/></svg>경영학원론_3주차.pdf</div>
+      </div></div>
+
+      <div class="card">
+        <div class="thumb" style="height:160px;background:#ABC1D1"><div style="background:#FAE24C;color:#2b2500;border-radius:16px 16px 16px 4px;padding:9px 14px;font-size:14px">금요일까지 공유해줘~</div></div>
+        <div class="cb"><h4>팀플 단톡</h4><div class="chips"><span class="chip ai"><svg class="i"><use href="#i-spark"/></svg>할 일 2</span><span class="chip d hot">D-2</span></div></div>
+      </div>
+
+      <div class="card">
+        <div class="thumb" style="height:200px;background:#3b5b8a;color:#dce7ff"><svg class="i" style="width:52px;height:52px"><use href="#i-pdf"/></svg></div>
+        <div class="cb"><h4>마케팅 4P 정리</h4><div class="src"><svg class="i s"><use href="#i-pdf"/></svg>11월 22일</div></div>
+      </div>
+
+      <div class="card">
+        <div class="thumb" style="height:150px;background:#EE93AE"></div>
+        <div class="cb"><h4>포트폴리오 참고</h4><div class="src"><svg class="i s"><use href="#i-link"/></svg>behance.net</div></div>
+      </div>
+
+      <div class="card">
+        <div class="thumb" style="height:180px;background:#72C6D3"></div>
+        <div class="cb"><h4>오사카 일정</h4><div class="chips"><span class="chip d">D-21</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 검색 -->
+  <section class="screen" id="search">
+    <div class="list">
+      <div class="res"><div class="th" style="background:#ABC1D1"><svg class="i" style="width:30px;height:30px"><use href="#i-chat"/></svg></div>
+        <div style="flex:1"><p>발표자료는 <mark>금요일까지</mark> 공유해줘~ 슬라이드는 내가 <mark>마무리</mark>할게</p>
+        <div class="why"><svg class="i s"><use href="#i-spark"/></svg>기한과 같은 뜻<span class="chip d hot" style="margin-left:auto">D-2</span></div></div></div>
+      <div class="res"><div class="th" style="background:#3b5b8a"><svg class="i" style="width:30px;height:30px"><use href="#i-pdf"/></svg></div>
+        <div style="flex:1"><p>과제 <mark>제출 마감</mark>은 12월 5일 자정, <mark>지각</mark> 시 감점</p>
+        <div class="why"><svg class="i s"><use href="#i-pdf"/></svg>3쪽</div></div></div>
+      <div class="res"><div class="th" style="background:#B79CF0"><svg class="i" style="width:30px;height:30px"><use href="#i-note"/></svg></div>
+        <div style="flex:1"><p><mark>마감</mark> 전에 교수님께 한 번 더 확인 메일 보내기</p>
+        <div class="why"><svg class="i s"><use href="#i-note"/></svg>내 메모</div></div></div>
+    </div>
+  </section>
+
+  <!-- 상세 -->
+  <section class="screen" id="detail">
+    <div class="detail">
+      <div class="orig">
+        <div style="width:min(100%,320px);aspect-ratio:3/4;border-radius:22px;background:#ABC1D1;display:flex;flex-direction:column;gap:14px;padding:26px;justify-content:center">
+          <div style="background:#fff;color:#222;border-radius:16px 16px 16px 4px;padding:10px 14px;width:82%;font-size:14px">내일 발표 준비 됐어?</div>
+          <div style="background:#FAE24C;color:#2b2500;border-radius:16px 16px 4px 16px;padding:10px 14px;width:82%;align-self:flex-end;font-size:14px">금요일까지 공유할게요</div>
+          <div style="background:#fff;color:#222;border-radius:16px 16px 16px 4px;padding:10px 14px;width:62%;font-size:14px">참고문헌도 부탁!</div></div>
+      </div>
+      <div class="panel">
+        <div class="ai-box">
+          <div class="hd"><svg class="i"><use href="#i-spark"/></svg></div>
+          <div class="todo"><div class="ck"></div>발표자료 공유<span class="chip d hot" style="margin-left:auto">D-2</span></div>
+          <div class="todo"><div class="ck"></div>참고문헌 정리<span class="chip d" style="margin-left:auto">D-5</span></div>
+          <div class="chips"><span class="chip ai">경영학원론</span><span class="chip ai">발표</span></div>
+        </div>
+        <textarea placeholder=""></textarea>
+        <button class="btn"><svg class="i"><use href="#i-cal"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 기한 -->
+  <section class="screen" id="due">
+    <div class="tl">
+      <div class="days"><div>월<b>24</b></div><div class="today">화<b>25</b></div><div>수<b>26</b></div><div>목<b>27</b></div><div>금<b>28</b></div><div>토<b>29</b></div><div>일<b>30</b></div></div>
+      <div class="lanes">
+        <div class="nowline" style="left:calc(100%/7*1.5)"></div>
+        <div class="tbar" style="background:var(--team);width:calc(100%/7*3.6);margin-left:calc(100%/7*0.2)"><svg class="i"><use href="#i-chat"/></svg>발표자료<span class="chip d hot" style="margin-left:auto">D-3</span></div>
+        <div class="tbar" style="background:var(--study);width:calc(100%/7*2.8);margin-left:calc(100%/7*2.1)"><svg class="i"><use href="#i-pdf"/></svg>과제 제출<span class="chip d" style="margin-left:auto">D-5</span></div>
+        <div class="tbar" style="background:var(--travel);width:calc(100%/7*1.9);margin-left:calc(100%/7*4.9)"><svg class="i"><use href="#i-img"/></svg>항공권</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 자료 공간 -->
+  <section class="screen" id="space">
+    <div class="space">
+      <svg class="g" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid slice" id="graph"></svg>
+      <div class="legend"><span><i style="background:var(--study)"></i>학업</span><span><i style="background:var(--team)"></i>팀플</span><span><i style="background:var(--design)"></i>디자인</span><span><i style="background:var(--travel)"></i>여행</span></div>
+      <div class="prev">
+        <div style="height:92px;background:#3b5b8a;display:grid;place-items:center;color:#dce7ff"><svg class="i" style="width:34px;height:34px"><use href="#i-pdf"/></svg></div>
+        <div class="cb"><h4>마케팅 4P 정리</h4><div class="src"><svg class="i s"><use href="#i-link"/></svg>7</div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const rail=document.getElementById('rail');
+rail.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-go]'); if(!b) return;
+  rail.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===b.dataset.go));
+});
+document.getElementById('q').addEventListener('keydown',e=>{ if(e.key==='Enter') rail.querySelector('[data-go=search]').click(); });
+// 그래프: 연결이 많을수록 큼, 글자 없음
+const C={study:'#8FA9F0',team:'#EDA45E',design:'#EE93AE',travel:'#72C6D3'};
+const N=[{x:450,y:260,r:36,c:'study',sel:1},{x:300,y:170,r:22,c:'study'},{x:330,y:360,r:16,c:'study'},{x:590,y:180,r:26,c:'team'},
+ {x:650,y:330,r:15,c:'team'},{x:190,y:260,r:15,c:'design'},{x:480,y:90,r:18,c:'design'},{x:770,y:240,r:13,c:'travel'},{x:520,y:440,r:20,c:'travel'}];
+const E=[[0,1],[0,2],[0,3],[1,5],[3,4],[0,6],[6,5],[3,7],[0,8],[8,7]];
+let s='';
+E.forEach(([a,b])=>{s+=`<line x1="${N[a].x}" y1="${N[a].y}" x2="${N[b].x}" y2="${N[b].y}" stroke="#6b5444" stroke-opacity=".6" stroke-width="1.5"/>`});
+N.forEach((n,i)=>{ s+=`<g class="node" style="animation:float ${4+i%3}s ease-in-out infinite">`+
+ (n.sel?`<circle cx="${n.x}" cy="${n.y}" r="${n.r+11}" fill="none" stroke="#D9B77E" stroke-width="2" stroke-dasharray="3 6"/>`:'')+
+ `<circle cx="${n.x+3}" cy="${n.y+3}" r="${n.r}" fill="${C[n.c]}" fill-opacity=".25"/>`+
+ `<circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${C[n.c]}"/></g>`; });
+document.getElementById('graph').innerHTML=s;
+</script>
+</body>
+</html>
