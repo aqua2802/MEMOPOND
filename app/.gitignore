@@ -1,0 +1,9 @@
+data/
+__pycache__/
+.env
+# Local demo data and generated snapshots
+demo-data/
+demo-snapshot/
+demo-snapshot-*/
+*.sqlite3-wal
+*.sqlite3-shm
