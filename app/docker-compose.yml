@@ -1,0 +1,19 @@
+# 내 PC에서만: 포트는 127.0.0.1에만 열고, DB·원본은 볼륨(dmi-data)에 둔다.
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8780:8780"
+    environment:
+      DMI_DATA: /data
+      DMI_AI: bridge
+      DMI_BRIDGE_URL: http://host.docker.internal:8790
+      DMI_BRIDGE_TOKEN: ${DMI_BRIDGE_TOKEN:?먼저 .env에 DMI_BRIDGE_TOKEN을 넣어 주세요}
+      DMI_NOTION_TOKEN: ${DMI_NOTION_TOKEN:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - dmi-data:/data          # /data/dmi.sqlite3 + /data/originals (컨테이너를 지워도 남는다)
+    restart: unless-stopped
+volumes:
+  dmi-data:
