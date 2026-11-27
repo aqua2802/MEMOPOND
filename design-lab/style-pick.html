@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>어항 스타일 고르기</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0b0c;color:#e9e8e4;font-family:'IBM Plex Sans KR',system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+nav{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid #26262a;align-items:center;flex-wrap:wrap}
+nav b{font-size:13px;margin-right:8px;color:#9a9890}
+nav button{background:#17171a;color:#e9e8e4;border:1px solid #333;padding:8px 14px;font:600 13px 'IBM Plex Sans KR',sans-serif;cursor:pointer}
+nav button small{display:block;font-weight:400;font-size:11px;color:#8d8b85;margin-top:2px}
+nav button.on{background:#e9e8e4;color:#0b0b0c;border-color:#e9e8e4}
+nav button.on small{color:#55534e}
+nav button:focus-visible{outline:2px solid #9fd8c8;outline-offset:2px}
+iframe{flex:1;width:100%;border:0;display:block}
+</style>
+</head>
+<body>
+<nav>
+  <b>스타일</b>
+  <button data-src="style-art.html?s=paper" class="on">D. 페이퍼컷<small>어두운 갤러리, 겹친 색지</small></button>
+  <button data-src="style-art.html?s=water">E. 수채 + 잉크<small>아이보리 종이, 어반 스케치</small></button>
+  <button data-src="style-art.html?s=crayon">F. 크레용·파스텔<small>남색 톤 종이 위 파스텔</small></button>
+</nav>
+<iframe id="view" src="style-art.html?s=paper" title="스타일 미리보기"></iframe>
+<script>
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.getElementById('view').src = b.dataset.src;
+});
+</script>
+</body>
+</html>

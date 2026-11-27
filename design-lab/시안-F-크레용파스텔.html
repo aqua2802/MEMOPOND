@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F. 크레용·파스텔</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{ --bg:#15181e; --panel:rgba(20,22,27,.86); --line:rgba(255,255,255,.1); --text:#ecebe6; --muted:#8e8c86; --accent:#cfe6e0; }
+body.wc{ --bg:#f3eee4; --panel:rgba(252,250,245,.94); --line:rgba(44,47,58,.28); --text:#2c2f3a; --muted:#7b776e; --accent:#3f8ea0; }
+body.cr{ --bg:#232833; --panel:rgba(30,34,44,.9); --line:rgba(232,225,210,.16); --text:#ece6d8; --muted:#9d988c; --accent:#e8c47a; }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans KR',system-ui,sans-serif}
+svg#sv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.fiber{position:fixed;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.35;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+body.wc .fiber{mix-blend-mode:multiply;opacity:.12}
+body.cr .fiber{mix-blend-mode:soft-light;opacity:.28}
+.mark{position:fixed;left:28px;top:22px;pointer-events:none}
+.mark b{display:block;font:400 34px/1 'Instrument Serif',serif;letter-spacing:.01em}
+.mark b i{font-style:italic}
+.mark small{display:block;font-size:11px;color:var(--muted);margin-top:6px;letter-spacing:.04em}
+.dock{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px;backdrop-filter:blur(10px);box-shadow:0 14px 40px rgba(0,0,0,.28);transition:opacity .3s,transform .3s}
+.dock button{width:46px;height:46px;border:0;border-radius:999px;background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;transition:background .2s}
+.dock button:hover{background:rgba(127,127,127,.14)}
+.dock .div{width:1px;height:22px;background:var(--line)}
+.dock.hide{opacity:0;pointer-events:none;transform:translate(-50%,12px)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.legend{position:fixed;left:28px;bottom:34px;display:flex;flex-direction:column;gap:7px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:9px}
+.legend i{width:8px;height:8px;border-radius:50%}
+.sheet{position:fixed;left:0;top:0;width:210px;transform-origin:0 0;transition:opacity .3s}
+.sheet .pg{position:relative;padding:22px 18px 14px;min-height:236px;color:#2b2925;
+  background:linear-gradient(170deg,#f7f3ea 0%,#ece6d9 100%);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 28px 50px rgba(0,0,0,.42),0 2px 6px rgba(0,0,0,.25)}
+.sheet .pg::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,transparent 60%,rgba(0,0,0,.06));}
+.sheet textarea{display:block;width:100%;height:170px;border:0;background:transparent;resize:none;color:#2b2925;font:400 15px/1.65 'IBM Plex Sans KR',sans-serif;outline:none}
+.sheet textarea::placeholder{color:#a19b8e;font-style:italic}
+.sheet .foot{display:flex;justify-content:flex-end}
+.sheet .go{width:30px;height:30px;border:0;border-radius:999px;background:#2b2925;color:#f7f3ea;display:grid;place-items:center;cursor:pointer}
+.sheet .x{position:absolute;right:8px;top:8px;width:24px;height:24px;border:0;background:transparent;color:#9a948a;cursor:pointer}
+.sheet.gone{opacity:0;pointer-events:none}
+.sheet.drag .pg{outline:1px dashed #6b655b;outline-offset:-9px}
+.card{position:fixed;left:0;top:0;width:236px;pointer-events:none;opacity:0;transition:opacity .18s;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);box-shadow:0 16px 40px rgba(0,0,0,.3);padding:12px 14px}
+.card.show{opacity:1}
+.card .meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);letter-spacing:.03em}
+.card .meta i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.card h3{font:400 21px/1.2 'Instrument Serif','IBM Plex Sans KR',serif;margin:8px 0 4px}
+.card p{font-size:12.5px;line-height:1.5;color:var(--muted)}
+@media (max-width:760px){.legend{display:none}}
+</style>
+</head>
+<body>
+<svg id="sv" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-label="어항">
+  <defs>
+    <!-- 공통 -->
+    <radialGradient id="pool" cx=".5" cy=".38" r=".55"><stop offset="0" stop-color="#f6e3bd" stop-opacity=".2"/><stop offset=".6" stop-color="#f6e3bd" stop-opacity=".05"/><stop offset="1" stop-color="#f6e3bd" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeccb" stop-opacity=".3"/><stop offset="1" stop-color="#fbeccb" stop-opacity=".02"/></linearGradient>
+    <radialGradient id="vign" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+    <!-- 페이퍼컷: 층 그림자 + 미세한 가위 자국 -->
+    <filter id="ps" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#000" flood-opacity=".45"/></filter>
+    <filter id="psSm" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".4"/></filter>
+    <filter id="cut"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="1" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <!-- 수채: 번진 가장자리 + 물감 고임 -->
+    <filter id="wc" x="-12%" y="-12%" width="124%" height="124%">
+      <feTurbulence type="fractalNoise" baseFrequency=".016" numOctaves="3" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="1.4" result="b"/>
+      <feMorphology in="b" operator="erode" radius="3.5" result="er"/>
+      <feComposite in="b" in2="er" operator="out" result="edge"/>
+      <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .52 0" result="wash"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9" result="gr"/>
+      <feColorMatrix in="gr" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.7 1.25" result="gra"/>
+      <feComposite in="wash" in2="gra" operator="in" result="washG"/>
+      <feMerge><feMergeNode in="washG"/><feMergeNode in="edge"/></feMerge>
+    </filter>
+    <filter id="wcSm" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feMorphology in="d" operator="erode" radius="1.6" result="er"/>
+      <feComposite in="d" in2="er" operator="out" result="edge"/>
+      <feColorMatrix in="d" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .6 0" result="wash"/>
+      <feMerge><feMergeNode in="wash"/><feMergeNode in="edge"/></feMerge>
+    </filter>
+    <!-- 톤 종이 위 파스텔·크레용: 결은 남기고 거칠기는 절제 -->
+    <filter id="cr" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".75 .2" numOctaves="2" seed="8" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.25 1.45" result="ga"/>
+      <feComposite in="d" in2="ga" operator="in"/>
+    </filter>
+    <filter id="crSm" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="1" seed="6" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".9 .3" numOctaves="1" seed="11" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1 1.5" result="ga"/>
+      <feComposite in="d" in2="ga" operator="in"/>
+    </filter>
+    <filter id="crLine"><feTurbulence type="fractalNoise" baseFrequency=".05 .9" numOctaves="1" seed="3" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.4 1.6" result="ga"/>
+      <feComposite in="SourceGraphic" in2="ga" operator="in"/></filter>
+    <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="1" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="bloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <clipPath id="tankClip"><rect x="334" y="290" width="932" height="268"/></clipPath>
+  </defs>
+  <g id="world"></g>
+</svg>
+<div class="fiber"></div>
+
+<div class="mark"><b>Drop <i>my</i> Info</b><small>넣기만 하면 보관되는 나만의 자료 어항</small></div>
+<div class="legend" id="legend"></div>
+<div class="dock" id="dock" role="group" aria-label="자료 넣기">
+  <button id="bWrite" title="글 쓰기" aria-label="글 쓰기"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+  <span class="div"></span>
+  <button id="bFile" title="파일 첨부" aria-label="파일 첨부"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 11.5l-7.8 7.8a5 5 0 01-7.1-7.1l8.5-8.5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-2.8-2.8L15 6.7"/></svg></button>
+  <input type="file" id="file" multiple hidden>
+</div>
+<div class="sheet gone" id="sheet"><div class="pg">
+  <button class="x" id="close" aria-label="닫기"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <textarea id="txt" placeholder="무엇이든 적어 두세요" aria-label="어항에 넣을 내용"></textarea>
+  <div class="foot"><button class="go" id="go" aria-label="넣기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v13"/><path d="M7 12l5 5 5-5"/></svg></button></div>
+</div></div>
+<div class="card" id="card"><div class="meta"><span><i id="cSw"></i><span id="cCat"></span></span><span id="cKind"></span></div><h3 id="cTitle"></h3><p id="cSum"></p></div>
+
+<script>
+(() => {
+const MODE = 'crayon';
+const CR = MODE === 'crayon', WC = MODE === 'water' || CR;   // WC = 손그림 계열(수채·크레용)
+if (MODE === 'water') document.body.classList.add('wc');
+if (CR) document.body.classList.add('cr');
+const FBIG = CR ? 'url(#cr)' : 'url(#wc)', FSM = CR ? 'url(#crSm)' : 'url(#wcSm)', FLINE = CR ? 'url(#crLine)' : 'url(#ink)';
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg', sv = $('sv'), world = $('world');
+const el = (tag, a = {}, p = world) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const g = (a = {}, p = world) => el('g', a, p);
+// 세로 화면(휴대폰)에서는 잘리지 않게 장면 전체를 맞춰 보여 줌
+const fitView = () => sv.setAttribute('preserveAspectRatio', innerWidth < innerHeight ? 'xMidYMid meet' : 'xMidYMid slice');
+fitView(); addEventListener('resize', fitView);
+let seed = 7; const rnd = (a, b) => { seed = (seed*16807) % 2147483647; return a + (seed/2147483647)*(b - a); };
+const R = (a, b) => a + Math.random()*(b - a);
+
+/* ---------- 팔레트 ---------- */
+const P = CR ? {
+  ink:'#e8e1d2', inkSoft:'#cfc6b4', roomWall:'#3f4a5e', roomGlow:'#e8c47a', roomFloor:'#6a5a4c',
+  water:'#5fa3b1', waterDeep:'#3d7f8f', gravel:'#8a7860', gravel2:'#a08d72',
+  natural:['#a49b8c','#8b8378','#bdb2a0','#958c80'], plant:['#6aa35a','#86b86a','#4f8a4a'],
+  fish:[['#ea8a55','#f6e6d0'],['#e0b05a','#f6ead2'],['#d36a52','#f4e2d2']]
+} : WC ? {
+  ink:'#2c2f3a', inkSoft:'#4a4f5e', roomWall:'#6f7c95', roomGlow:'#e8c47a', roomFloor:'#b49a78',
+  water:'#3f8ea0', waterDeep:'#2f6f84', gravel:'#8b7a62', gravel2:'#a8957a',
+  natural:['#9b958b','#7f7a72','#b0a796','#8c8479'], plant:['#5c8f4e','#7aa45a','#4b7a44'],
+  fish:[['#e2814e','#f3ddc5'],['#d4a04a','#f3e3c8'],['#c75d48','#f1dccb']]
+} : {
+  ink:'#0e0f12', wall:'#1d2027', wall2:'#22262e', niche:'#262b34', floor:'#16181d', floorHi:'#2a2e37',
+  table:'#0d0e10', tableHi:'#3b404b', glass:'#cfe6e0',
+  waterBack:'#163238', waterMid:'#1f474e', waterFront:'#2d6168', surface:'#5c9a9c',
+  gravel:'#2f2a25', gravel2:'#3e372f', gravel3:'#4c443a',
+  natural:['#5f5a53','#4c4945','#6f695f','#3f3c39'], plant:['#264a39','#30604a','#3d7559'],
+  fish:[['#e6dccb','#c96a45'],['#e8dfcf','#c39340'],['#efe6d6','#ad5a45']]
+};
+const CATS = [
+  {id:'study', name:'학교·학습', hex:'#C8963E', x:445}, {id:'work', name:'회사·취업', hex:'#4E7FA3', x:595},
+  {id:'brand', name:'브랜드·디자인', hex:'#B65A45', x:745}, {id:'money', name:'재무·자료', hex:'#D8CFBF', x:880},
+  {id:'trip', name:'여행·기록', hex:'#95A54E', x:1020}, {id:'life', name:'생활·계약', hex:'#4F9C82', x:1160},
+];
+const ITEMS = [['운영체제 7주차 판서','세마포어와 뮤텍스 예제 정리','사진',0],['데이터베이스 과제 2','12/3 23:59 제출','PDF',0],['캡스톤 회의','역할 분담과 시연 범위','메모',0],
+  ['인턴 자기소개서','지원 동기 문단 다듬기','문서',1],['면접 예상 질문','공통 질문 20개','PDF',1],['패키지 레퍼런스','블루 톤 무광 박스','사진',2],['카페 로고 시안','원형 엠블럼 3종','사진',2],
+  ['11월 카드 명세서','식비 비중 38%','표',3],['장학금 안내','11/27 마감','PDF',3],['오사카 항공권','1/12 09:40 출발','PDF',4],['교토 맛집','우동집과 말차 디저트','링크',4],
+  ['월세 계약서','2027년 2월 만료','PDF',5],['기프티콘','12/10 만료','사진',5]];
+
+/* ---------- 치수 ---------- */
+const TK = {x:334, y:290, w:932, h:268}, WATER_Y = 320, GRAVEL_Y = 522, BOT = TK.y + TK.h;
+
+/* ---------- 도우미: 스타일별 면 ---------- */
+// 페이퍼컷: 오린 종이 + 층 그림자 / 수채: 번진 물감
+function sheetShape(tag, attrs, fill, parent = world, opt = {}){
+  if (WC) return el(tag, {...attrs, fill, opacity:opt.op ?? .9, filter:opt.small ? FSM : FBIG}, parent);
+  return el(tag, {...attrs, fill, filter:opt.small ? 'url(#psSm)' : (opt.flat ? '' : 'url(#ps)'), opacity:opt.op ?? 1}, parent);
+}
+const inkLine = (a, parent = world, w = 1.5) => el('path', {...a, fill:'none', stroke:P.ink, 'stroke-width':w, 'stroke-linecap':'round', 'stroke-linejoin':'round', filter:FLINE}, parent);
+const wave = (x0, x1, y, amp, freq, ph, step = 16) => { let d = `M${x0} ${y}`; for (let x = x0; x <= x1; x += step) d += ` L${x} ${(y + Math.sin(x*freq + ph)*amp).toFixed(1)}`; return d; };
+
+/* ---------- 방 ---------- */
+if (!WC){
+  el('rect', {x:-300, y:-200, width:2200, height:860, fill:P.wall});
+  sheetShape('rect', {x:150, y:28, width:1300, height:612, rx:3}, P.wall2);
+  sheetShape('rect', {x:210, y:64, width:1180, height:576, rx:2}, P.niche);
+  el('rect', {x:210, y:64, width:1180, height:576, fill:'url(#pool)'});
+  el('rect', {x:-300, y:640, width:2200, height:400, fill:P.floor});
+  el('rect', {x:-300, y:640, width:2200, height:2, fill:P.floorHi, opacity:.7});
+  el('ellipse', {cx:800, cy:800, rx:620, ry:60, fill:'#000', opacity:.35, filter:'url(#bloom)'});
+  el('ellipse', {cx:800, cy:720, rx:520, ry:70, fill:'#f6e3bd', opacity:.05, filter:'url(#bloom)'});
+} else {
+  // 수채: 가장자리를 비워 둔 번진 바탕 / 크레용: 톤 종이 위에 파스텔로 문지른 벽과 빛
+  if (CR) el('rect', {x:-300, y:-200, width:2200, height:1300, fill:'#232833'});
+  sheetShape('rect', {x:120, y:40, width:1360, height:610}, P.roomWall, world, {op:CR ? .5 : .55});
+  sheetShape('ellipse', {cx:800, cy:300, rx:420, ry:300}, P.roomGlow, world, {op:CR ? .22 : .45});
+  sheetShape('rect', {x:90, y:640, width:1420, height:200}, P.roomFloor, world, {op:CR ? .45 : .5});
+  inkLine({d:'M100 646 L1500 642'}, world, 1.3);
+}
+
+/* ---------- 조명 ---------- */
+if (!WC){
+  el('rect', {x:799, y:-50, width:2, height:178, fill:'#0a0b0d'});
+  sheetShape('path', {d:'M784 124 h32 v52 q0 6 -6 6 h-20 q-6 0 -6 -6z'}, '#121317', world, {small:true});
+  el('rect', {x:784, y:124, width:2, height:58, fill:'#3a3f4a', opacity:.8});
+  el('ellipse', {cx:800, cy:183, rx:14, ry:4, fill:'#fff7e2'});
+  el('ellipse', {cx:800, cy:186, rx:46, ry:16, fill:'#ffe9b8', opacity:.55, filter:'url(#bloom)'});
+  el('polygon', {points:'788,184 812,184 1150,560 450,560', fill:'url(#cone)'});
+} else {
+  inkLine({d:'M800 -20 L800 126'}, world, 1.4);
+  inkLine({d:'M786 126 h28 v50 h-28 z'}, world, 1.6);
+  sheetShape('path', {d:'M790 180 L810 180 L1120 560 L480 560 Z'}, '#f0c75e', world, {op:.35});
+}
+
+/* ---------- 받침대 ---------- */
+if (!WC){
+  const t = g({filter:'url(#ps)'});
+  [[352,560,214],[1236,560,214]].forEach(([x, y, h]) => el('rect', {x, y, width:11, height:h, fill:'#0a0b0d'}, t));
+  el('rect', {x:322, y:558, width:956, height:15, fill:P.table}, t);
+  el('rect', {x:322, y:558, width:956, height:1.5, fill:P.tableHi}, t);
+  [330, 1255].forEach(x => { el('rect', {x, y:572, width:15, height:228, fill:P.table}, t); el('rect', {x:x + 1, y:572, width:1.5, height:228, fill:P.tableHi, opacity:.8}, t); });
+  el('rect', {x:330, y:786, width:940, height:13, fill:P.table}, t);
+  el('rect', {x:330, y:786, width:940, height:1.5, fill:P.tableHi, opacity:.7}, t);
+} else {
+  inkLine({d:'M322 560 H1278 M322 574 H1278 M330 574 V800 M345 574 V800 M1255 574 V800 M1270 574 V800 M330 788 H1270 M330 800 H1270 M352 574 V770 M1236 574 V770'}, world, 1.5);
+  sheetShape('path', {d:'M322 560 H1278 V574 H322 Z M330 574 H345 V800 H330 Z M1255 574 H1270 V800 H1255 Z M330 786 H1270 V800 H330Z'}, '#3a3d48', world, {op:.55, small:true});
+}
+
+/* ---------- 수조 안 ---------- */
+const inside = g({'clip-path':'url(#tankClip)'});
+if (!WC) el('rect', {x:TK.x, y:TK.y, width:TK.w, height:TK.h, fill:P.waterBack}, inside);
+else sheetShape('rect', {x:TK.x + 4, y:WATER_Y, width:TK.w - 8, height:BOT - WATER_Y}, P.water, inside, {op:.55});
+// 물속 빛줄기
+const rays = g({opacity:WC ? .55 : .9}, inside);
+for (let i = 0; i < 7; i++){
+  const x = 470 + i*105 + rnd(-25, 25), w = rnd(30, 60);
+  const pts = `${x},${WATER_Y} ${x + w},${WATER_Y} ${x + w + 50},${GRAVEL_Y} ${x + 20},${GRAVEL_Y}`;
+  if (WC) sheetShape('polygon', {points:pts}, '#fff8e0', rays, {op:.4, small:true});
+  else el('polygon', {points:pts, fill:'#cfeee6', opacity:.05}, rays);
+}
+// 수초 (뒤)
+const plantList = [];
+function plantClump(bx, n, parent, tones, back){
+  for (let k = 0; k < n; k++){
+    const h = rnd(back ? 120 : 70, back ? 220 : 150), x = bx + rnd(-22, 22), w = rnd(7, 12), bend = rnd(-30, 30);
+    const gp = g({}, parent);
+    const d = `M${x - w/2} ${GRAVEL_Y + 8} C ${x - w/2 + bend*.3} ${GRAVEL_Y - h*.45}, ${x + bend*.7} ${GRAVEL_Y - h*.75}, ${x + bend} ${GRAVEL_Y - h}
+               C ${x + bend*.6 + w*.2} ${GRAVEL_Y - h*.72}, ${x + w/2 + bend*.25} ${GRAVEL_Y - h*.42}, ${x + w/2} ${GRAVEL_Y + 8} Z`;
+    sheetShape('path', {d}, tones[k % tones.length], gp, {small:true});
+    if (WC) inkLine({d:`M${x} ${GRAVEL_Y + 6} C ${x + bend*.3} ${GRAVEL_Y - h*.45}, ${x + bend*.7} ${GRAVEL_Y - h*.75}, ${x + bend} ${GRAVEL_Y - h}`}, gp, .8);
+    plantList.push({gp, x, base:GRAVEL_Y + 8, ph:rnd(0, 6), amp:rnd(1.5, 3.5)});
+  }
+}
+const backPlants = g({}, inside);
+[[372,7],[436,5],[700,4],[960,5],[1196,6],[1240,7]].forEach(([x, n]) => plantClump(x, n, backPlants, WC ? P.plant : [P.plant[0], P.plant[1]], true));
+// 물고기
+const fishLayer = g({}, inside), fishes = [];
+function fishShape(parent, [body, accent]){
+  const f = g({}, parent), b = g({}, f);
+  const tail = sheetShape('path', {d:'M-30 0 C -40 -6, -50 -14, -60 -16 C -54 -6, -54 6, -60 16 C -50 14, -40 6, -30 0 Z'}, body, b, {small:true, op:WC ? .85 : 1});
+  sheetShape('path', {d:'M38 0 C 30 -13, 4 -15, -16 -9 C -26 -6, -32 -2, -34 0 C -32 2, -26 6, -16 9 C 4 15, 30 13, 38 0 Z'}, body, b, {small:true, op:WC ? .85 : 1});
+  sheetShape('path', {d:'M18 -8 C 10 -12, 0 -11, -6 -6 C 0 -4, 10 -3, 18 -8 Z M -2 4 C 6 9, 14 9, 20 4 C 12 2, 4 2, -2 4 Z'}, accent, b, {flat:true, op:.95});
+  sheetShape('path', {d:'M4 -11 C 8 -22, 16 -24, 20 -20 C 14 -18, 10 -14, 8 -10 Z'}, body, b, {flat:true, op:.9});
+  el('circle', {cx:27, cy:-3, r:1.7, fill:P.ink}, b);
+  if (WC) inkLine({d:'M38 0 C 30 -13, 4 -15, -16 -9 C -26 -6, -32 -2, -34 0 C -32 2, -26 6, -16 9 C 4 15, 30 13, 38 0'}, b, .9);
+  return {f, tail};
+}
+for (let i = 0; i < 3; i++){ const s = fishShape(fishLayer, P.fish[i]);
+  fishes.push({...s, x:rnd(460, 1140), y:rnd(370, 470), vx:rnd(28, 48)*(i % 2 ? -1 : 1), sc:rnd(.85, 1.1), ph:rnd(0, 6)}); }
+// 자갈층 (겹친 띠)
+if (!WC){
+  sheetShape('path', {d:wave(TK.x, TK.x + TK.w, GRAVEL_Y, 4, .03, 1) + ` L${TK.x + TK.w} ${BOT} L${TK.x} ${BOT} Z`}, P.gravel3, inside);
+  sheetShape('path', {d:wave(TK.x, TK.x + TK.w, GRAVEL_Y + 12, 3, .05, 2) + ` L${TK.x + TK.w} ${BOT} L${TK.x} ${BOT} Z`}, P.gravel2, inside);
+  sheetShape('path', {d:wave(TK.x, TK.x + TK.w, GRAVEL_Y + 24, 2, .07, 3) + ` L${TK.x + TK.w} ${BOT} L${TK.x} ${BOT} Z`}, P.gravel, inside);
+} else {
+  sheetShape('path', {d:wave(TK.x, TK.x + TK.w, GRAVEL_Y, 4, .03, 1) + ` L${TK.x + TK.w} ${BOT} L${TK.x} ${BOT} Z`}, P.gravel, inside, {op:.75});
+  for (let i = 0; i < 90; i++) el('circle', {cx:rnd(TK.x, TK.x + TK.w), cy:rnd(GRAVEL_Y + 6, BOT - 4), r:rnd(1.2, 3), fill:P.inkSoft, opacity:.35}, inside);
+}
+// 돌
+const stoneLayer = g({}, inside), stones = [];
+function pebble(cx, cy, rx, ry, fill, parent = stoneLayer){
+  const gs = g({transform:`translate(${cx} ${cy})`}, parent);
+  const pts = []; for (let a = 0; a < 16; a++){ const t = a/16*Math.PI*2, k = 1 + Math.sin(t*3 + rx)*.05; pts.push(`${(Math.cos(t)*rx*k).toFixed(1)},${(Math.sin(t)*ry*k*(Math.sin(t) > 0 ? .75 : 1)).toFixed(1)}`); }
+  sheetShape('polygon', {points:pts.join(' ')}, fill, gs, {small:true, op:WC ? .9 : 1});
+  if (!WC) el('ellipse', {cx:-rx*.25, cy:-ry*.42, rx:rx*.45, ry:ry*.22, fill:'#fff', opacity:.08}, gs);
+  else inkLine({d:`M${-rx} 0 C ${-rx} ${-ry}, ${rx} ${-ry}, ${rx} 0`}, gs, .8);
+  return gs;
+}
+for (let i = 0; i < 24; i++) pebble(rnd(TK.x + 20, TK.x + TK.w - 20), rnd(GRAVEL_Y + 10, BOT - 10), rnd(10, 20), rnd(7, 11), P.natural[i % 4]);
+function addDataStone(it, cat, gs){
+  const s = {it, cat, g:gs}; stones.push(s); gs.style.cursor = 'pointer';
+  gs.addEventListener('pointerenter', () => { showCard(s); gs.style.transition = 'transform .2s'; });
+  gs.addEventListener('pointerleave', () => $('card').classList.remove('show'));
+  return s;
+}
+ITEMS.forEach(([t, s, k, ci]) => { const c = CATS[ci]; addDataStone({t, s, k}, c, pebble(c.x + rnd(-48, 48), rnd(GRAVEL_Y + 12, BOT - 12), rnd(16, 22), rnd(10, 13), c.hex)); });
+// 수초 (앞)
+const frontPlants = g({}, inside);
+[[350,4],[1250,5],[820,2]].forEach(([x, n]) => plantClump(x, n, frontPlants, WC ? P.plant : [P.plant[1], P.plant[2]], false));
+const bubbleLayer = g({}, inside), bubbles = [];
+// 수면 근처 앞쪽 물층(반투명)
+const surfBack = el('path', {fill:WC ? P.waterDeep : P.waterMid, opacity:WC ? .18 : .35}, inside);
+const surfFront = el('path', {fill:WC ? P.water : P.waterFront, opacity:WC ? .22 : .32}, inside);
+const surfLine = el('path', {fill:'none', stroke:WC ? P.ink : P.surface, 'stroke-width':WC ? 1.2 : 1.6, opacity:WC ? .7 : .8}, inside);
+const splashLayer = g({}, world);
+
+/* ---------- 유리 ---------- */
+if (!WC){
+  el('rect', {x:TK.x, y:TK.y, width:TK.w, height:TK.h, fill:'none', stroke:P.glass, 'stroke-width':1.2, opacity:.45});
+  el('rect', {x:TK.x, y:TK.y, width:TK.w, height:2, fill:P.glass, opacity:.35});
+  el('rect', {x:TK.x, y:BOT - 2, width:TK.w, height:2.5, fill:'#e5fbf4', opacity:.7});
+  el('rect', {x:TK.x + 10, y:TK.y + 8, width:2, height:TK.h - 20, fill:'#fff', opacity:.08});
+  el('rect', {x:TK.x + TK.w - 60, y:TK.y + 8, width:46, height:TK.h - 20, fill:'#fff', opacity:.025});
+} else {
+  inkLine({d:`M${TK.x} ${TK.y} H${TK.x + TK.w} V${BOT} H${TK.x} Z M${TK.x + 6} ${TK.y + 4} V${BOT - 4}`}, world, 1.5);
+  inkLine({d:`M${TK.x + 26} ${TK.y + 24} l 0 50 M${TK.x + 36} ${TK.y + 30} l 0 20`}, world, 1);
+}
+if (!WC || CR) el('rect', {x:-300, y:-200, width:2200, height:1300, fill:'url(#vign)', 'pointer-events':'none', opacity:CR ? .8 : 1});
+
+/* ---------- 범례·카드 ---------- */
+$('legend').innerHTML = CATS.map(c => `<span><i style="background:${c.hex}"></i>${c.name}</span>`).join('');
+function showCard(s){
+  $('cSw').style.background = s.cat.hex; $('cCat').textContent = s.cat.name; $('cKind').textContent = s.it.k;
+  $('cTitle').textContent = s.it.t; $('cSum').textContent = s.it.s;
+  const r = s.g.getBoundingClientRect(), c = $('card');
+  let x = r.right + 16, y = r.top - 70; if (x + 250 > innerWidth) x = r.left - 252;
+  c.style.transform = `translate(${x}px,${Math.max(10, y)}px)`; c.classList.add('show');
+}
+
+/* ---------- 시점 ---------- */
+const FULL = [0, 0, 1600, 900], NEAR = [440, 70, 720, 405];
+let vb = FULL.slice(), vbFrom = FULL, vbTo = FULL, vbT = 1, vbStart = 0;
+const zoomTo = target => { vbFrom = vb.slice(); vbTo = target; vbT = 0; vbStart = performance.now()/1000; };
+const ease = k => k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2;
+const toScreen = (x, y) => { const p = sv.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(sv.getScreenCTM()); };
+
+/* ---------- 입력 ---------- */
+const sheet = $('sheet'), txt = $('txt'), ANCH = {x:800, y:200};
+let composing = false, busy = false;
+function placeSheet(){ const a = toScreen(ANCH.x - 98, ANCH.y - 108), b = toScreen(ANCH.x + 98, ANCH.y - 108);
+  sheet.style.transform = `translate(${a.x}px,${a.y}px) scale(${(b.x - a.x)/210}) rotate(-4deg)`; }
+function openCompose(focus = true){ if (composing || busy) return; composing = true; zoomTo(NEAR); $('dock').classList.add('hide'); $('card').classList.remove('show');
+  setTimeout(() => { sheet.classList.remove('gone'); if (focus) txt.focus(); }, 650); }
+function closeCompose(){ if (!composing) return; composing = false; sheet.classList.add('gone'); txt.blur(); zoomTo(FULL); $('dock').classList.remove('hide'); }
+const papers = [];
+function ingest(title, kind){
+  const cat = CATS[Math.floor(Math.random()*CATS.length)];
+  const tx = cat.x + R(-48, 48), ty = R(GRAVEL_Y + 12, BOT - 12);
+  const pg = g({}, world), inner = g({}, pg);
+  if (!WC) el('rect', {x:-58, y:-64, width:116, height:128, fill:'#f2ede2', filter:'url(#psSm)'}, inner);
+  else { el('rect', {x:-58, y:-64, width:116, height:128, fill:'#fbf8f1'}, inner); inkLine({d:'M-58 -64 H58 V64 H-58 Z'}, inner, 1.2); }
+  for (let i = 0; i < 5; i++) el('rect', {x:-42, y:-38 + i*16, width:R(46, 84), height:3, rx:1.5, fill:'#b7b0a2', opacity:.8}, inner);
+  papers.push({pg, t0:performance.now()/1000, tx, ty, cat, it:{t:title, s:'방금 넣은 자료예요', k:kind}, state:'fall'});
+  closeCompose(); busy = true; setTimeout(() => busy = false, 1400);
+}
+const submit = () => { const v = txt.value.trim(); if (!v || busy) return; ingest(v.split('\n')[0].slice(0, 30), '글'); txt.value = ''; };
+const files = fs => { if (!fs.length) return; const run = () => { txt.value = fs.map(f => f.name).join('\n'); setTimeout(() => { txt.value = ''; fs.forEach((f, i) => setTimeout(() => ingest(f.name, '파일'), i*1500)); }, 600); };
+  if (composing) run(); else { openCompose(false); setTimeout(run, 800); } };
+txt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); submit(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeCompose(); });
+$('go').onclick = submit; $('close').onclick = closeCompose; $('bWrite').onclick = () => openCompose(true); $('bFile').onclick = () => $('file').click();
+$('file').onchange = e => { files([...e.target.files]); e.target.value = ''; };
+let dd = 0;
+addEventListener('dragenter', e => { e.preventDefault(); dd++; if (!composing) openCompose(false); sheet.classList.add('drag'); });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('dragleave', () => { if (--dd <= 0) sheet.classList.remove('drag'); });
+addEventListener('drop', e => { e.preventDefault(); dd = 0; sheet.classList.remove('drag'); files([...e.dataTransfer.files]); });
+
+/* ---------- 물결·튀는 물 ---------- */
+let ripples = [];
+function surfaceY(x, t, base = WATER_Y, k = 1){
+  let y = base + (Math.sin(x*.011 + t*1.1)*2.2 + Math.sin(x*.027 - t*1.5)*1.1)*k;
+  for (const r of ripples){ const age = t - r.t, d = Math.abs(x - r.x) - age*150; if (age < 2.5) y += Math.sin(d*.085)*Math.exp(-Math.abs(d)*.02)*Math.exp(-age*1.5)*r.a*k; }
+  return y;
+}
+function surfPath(t, base, k, close = true){
+  let d = `M${TK.x} ${surfaceY(TK.x, t, base, k).toFixed(1)}`;
+  for (let x = TK.x + 18; x <= TK.x + TK.w; x += 18) d += ` L${x} ${surfaceY(x, t, base, k).toFixed(1)}`;
+  return close ? d + ` L${TK.x + TK.w} ${base + 46} L${TK.x} ${base + 46} Z` : d;
+}
+function splash(x, t){
+  ripples.push({x, t, a:9}); ripples = ripples.filter(r => t - r.t < 2.6);
+  for (let i = 0; i < 2; i++){
+    const e = el('ellipse', {cx:x, cy:WATER_Y + 1, rx:6, ry:2, fill:'none', stroke:WC ? P.ink : '#d8f0e9', 'stroke-width':WC ? 1 : 1.4}, splashLayer), t0 = t + i*.2;
+    (function grow(){ const k = performance.now()/1000 - t0; if (k > 1.1){ e.remove(); return; } if (k > 0){ e.setAttribute('rx', 6 + k*95); e.setAttribute('ry', 2 + k*7); e.setAttribute('opacity', (1 - k/1.1)*.8); } requestAnimationFrame(grow); })();
+  }
+  for (let i = 0; i < 7; i++){
+    const d = el('circle', {cx:x, cy:WATER_Y, r:R(1.6, 3.4), fill:WC ? P.water : '#cfe9e2', opacity:.9}, splashLayer), vx = R(-110, 110), vy = R(-230, -120), t0 = t;
+    (function fly(){ const k = performance.now()/1000 - t0; if (k > 1.1){ d.remove(); return; } d.setAttribute('cx', x + vx*k); d.setAttribute('cy', WATER_Y + vy*k + 500*k*k); requestAnimationFrame(fly); })();
+  }
+  if (WC){ const bl = el('circle', {cx:x, cy:WATER_Y + 30, r:10, fill:P.water, opacity:.35, filter:'url(#bloom)'}, inside), t0 = t;
+    (function grow(){ const k = performance.now()/1000 - t0; if (k > 1.6){ bl.remove(); return; } bl.setAttribute('r', 10 + k*70); bl.setAttribute('opacity', .35*(1 - k/1.6)); requestAnimationFrame(grow); })(); }
+}
+const bubble = (x, y) => { const c = el('circle', {cx:x, cy:y, r:R(1.6, 3.4), fill:'none', stroke:WC ? P.ink : '#cfe9e2', 'stroke-width':WC ? .8 : 1, opacity:.7}, bubbleLayer); bubbles.push({c, x, y, v:R(35, 70), ph:R(0, 6)}); };
+
+/* ---------- 루프 ---------- */
+let last = performance.now()/1000;
+function frame(){
+  const t = performance.now()/1000, dt = Math.min(.05, t - last); last = t;
+  if (vbT < 1){ vbT = Math.min(1, (t - vbStart)/.95); const k = ease(vbT); vb = vbFrom.map((v, i) => v + (vbTo[i] - v)*k); sv.setAttribute('viewBox', vb.join(' ')); }
+  if (composing) placeSheet();
+  surfBack.setAttribute('d', surfPath(t*.8, WATER_Y + 3, .7)); surfFront.setAttribute('d', surfPath(t, WATER_Y, 1)); surfLine.setAttribute('d', surfPath(t, WATER_Y, 1, false));
+  for (const p of plantList) p.gp.setAttribute('transform', `rotate(${(Math.sin(t*.9 + p.ph)*p.amp).toFixed(2)} ${p.x} ${p.base})`);
+  for (const f of fishes){
+    f.x += f.vx*dt; if (f.x < TK.x + 70 || f.x > TK.x + TK.w - 70){ f.vx *= -1; f.x = Math.max(TK.x + 70, Math.min(TK.x + TK.w - 70, f.x)); }
+    const y = f.y + Math.sin(t*.7 + f.ph)*8, dir = f.vx > 0 ? 1 : -1;
+    f.f.setAttribute('transform', `translate(${f.x.toFixed(1)} ${y.toFixed(1)}) scale(${dir*f.sc} ${f.sc}) rotate(${(Math.cos(t*.7 + f.ph)*4).toFixed(1)})`);
+    f.tail.setAttribute('transform', `rotate(${(Math.sin(t*5 + f.ph)*10).toFixed(1)} -30 0)`);
+  }
+  for (let i = papers.length - 1; i >= 0; i--){
+    const p = papers[i];
+    if (p.state === 'fall'){
+      const u = Math.min(1, (t - p.t0)/1.15), x = ANCH.x + (p.tx - ANCH.x)*u*u*(3 - 2*u) + Math.sin(u*6)*26*(1 - u), y = ANCH.y + (WATER_Y - ANCH.y)*u*u;
+      p.pg.setAttribute('transform', `translate(${x} ${y}) rotate(${-4 + Math.sin(u*5)*22*u}) scale(${1 - u*.4})`);
+      if (u >= 1){ p.state = 'fold'; p.t1 = t; p.sx = x; splash(x, t); }
+    } else if (p.state === 'fold'){
+      // 종이가 접히듯 납작해지며 사라지고 그 자리에서 돌이 생김
+      const u = Math.min(1, (t - p.t1)/.42);
+      p.pg.setAttribute('transform', `translate(${p.sx} ${WATER_Y + 8*u}) scale(${.6*(1 - u*.6)} ${.6*(1 - u)}) rotate(${u*30})`);
+      if (u >= 1){ p.pg.remove(); p.state = 'sink'; p.t2 = t; p.stone = pebble(p.sx, WATER_Y + 14, R(16, 21), R(10, 12), p.cat.hex); }
+    } else {
+      const u = Math.min(1, (t - p.t2)/1.7), e = 1 - Math.pow(1 - u, 3);
+      const x = p.sx + (p.tx - p.sx)*e + Math.sin(u*8)*7*(1 - u), y = WATER_Y + 14 + (p.ty - WATER_Y - 14)*e;
+      p.stone.setAttribute('transform', `translate(${x} ${y}) rotate(${(1 - u)*70})`);
+      if (Math.random() < .25 && u < .8) bubble(x + R(-5, 5), y - 8);
+      if (u >= 1){ p.stone.setAttribute('transform', `translate(${p.tx} ${p.ty})`); addDataStone(p.it, p.cat, p.stone); papers.splice(i, 1); }
+    }
+  }
+  for (let i = bubbles.length - 1; i >= 0; i--){ const b = bubbles[i]; b.y -= b.v*dt; b.x += Math.sin(t*3 + b.ph)*.3;
+    if (b.y < surfaceY(b.x, t) + 3){ b.c.remove(); bubbles.splice(i, 1); } else { b.c.setAttribute('cx', b.x.toFixed(1)); b.c.setAttribute('cy', b.y.toFixed(1)); } }
+  if (Math.random() < .025) bubble(R(TK.x + 40, TK.x + TK.w - 40), GRAVEL_Y - 2);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
