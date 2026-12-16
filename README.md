@@ -1,7 +1,8 @@
-# Drop My Info · 기말 프로젝트
+# MEMOPOND · 기말 프로젝트
 
 > 일상·학교·회사에서 생기는 어떤 자료든 드롭하면 AI가 파악·분류·저장하고, 기억나는 단서로 검색하면 원문이나 요약을 돌려주는 나만의 검색엔진.
 > 내 PC의 Docker에서 돌고, AI는 구독(Claude)에 포함된 것만 쓴다.
+> 이전 이름은 Drop My Info였다. 코드의 패키지 이름(`dmi`)과 환경 변수(`DMI_...`)에는 이전 이름이 남아 있다.
 
 ## 파일
 | 단계 | 파일 |
@@ -14,7 +15,6 @@
 | 6. 설계서·구현계획 | `05_설계서_구현계획.md` · 내 PC 전용, Python+SQLite, 헥사고날·DI·TDD, 호스트 AI 브리지, docker compose |
 | 7. MVP 구현 | `app/` · 실행: `python -m dmi.main` → http://127.0.0.1:8780 (자세히 `app/README.md`) |
 | 8. 진행 결과 | `06_진행결과.md` · 어디까지 했고 무엇이 어려웠나 |
-| 참고 | `references/lecture/` · 교수님 수업 캡처 |
 
 ## 모델하우스 여는 법
 - `prototype/index.html`을 더블클릭하면 열려요(글꼴·Three.js를 CDN에서 받으므로 인터넷 필요).

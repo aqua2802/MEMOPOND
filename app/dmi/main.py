@@ -107,7 +107,7 @@ def main():
     ai = choose_ai()
     app = build_app(data, web, ai, host, port)
     app.start()
-    print(f"Drop My Info 실행 중 → http://127.0.0.1:{app.port}   (AI: {ai.name}, 데이터: {os.path.abspath(data)})")
+    print(f"MEMOPOND 실행 중 → http://127.0.0.1:{app.port}   (AI: {ai.name}, 데이터: {os.path.abspath(data)})")
     print("끄려면 Ctrl+C")
     try:
         app._t.join()

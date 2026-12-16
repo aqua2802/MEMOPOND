@@ -1,4 +1,4 @@
-# Drop My Info · MVP (`app/`)
+# MEMOPOND · MVP (`app/`)
 
 이 웹 서비스는 **나의 PC에서만 동작하고 나만 사용한다.** 원본 파일과 DB는 내 PC에만 있고, AI는 내 **Claude 구독**(Claude Code CLI `claude -p`)을 쓴다. API 키·호출당 과금 없음. 설계: `../05_설계서_구현계획.md`.
 
@@ -19,7 +19,7 @@
 ## 방법 1. Docker 없이 로컬 실행 (지금 PC)
 
 ```powershell
-cd C:\Users\aqua2\Documents\기말프로젝트\drop-my-info\app
+cd app   # 저장소를 받은 폴더에서
 python -m pip install -r requirements.txt
 python -m dmi.main
 ```
@@ -39,7 +39,7 @@ AI 없이 발표 시연만 할 때: `$env:DMI_AI="fake"; python -m dmi.main`
 컨테이너 안에는 구독 로그인이 없다. 호스트에서 **AI 브리지**를 먼저 켜고, 컨테이너가 브리지에 부탁한다(05 §3).
 
 ```powershell
-cd C:\Users\aqua2\Documents\기말프로젝트\drop-my-info\app
+cd app   # 저장소를 받은 폴더에서
 copy .env.example .env          # DMI_BRIDGE_TOKEN 값을 긴 임의 문자열로 바꾼다
 # 1) 호스트: AI 브리지 (창 하나를 열어 둔다)
 $env:DMI_BRIDGE_TOKEN="(.env와 같은 값)"; python -m bridge.claude_bridge
@@ -53,7 +53,7 @@ docker compose up --build
 ## 테스트
 
 ```powershell
-cd C:\Users\aqua2\Documents\기말프로젝트\drop-my-info\app
+cd app   # 저장소를 받은 폴더에서
 python -m unittest discover -s tests -t .
 ```
 도메인(가드·정규화·검색 도우미), 어댑터(SQLite FTS5, 파일 저장소, txt·md·csv·docx·xlsx·pdf 추출, Claude CLI 파서), 서비스(성공·AI 실패·추출 실패·재시도·중복·직접 수정 보호·메모), HTTP 통합(실제 서버를 임시 포트로 띄움), AI 브리지(토큰·순차 처리)까지 59개.

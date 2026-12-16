@@ -1,4 +1,4 @@
-# Drop My Info · PRD + SRS 통합 문서
+# MEMOPOND · PRD + SRS 통합 문서
 
 - 문서 버전: v1.0 (HTML 시제품 단계)
 - 작성일: 2026-11-23

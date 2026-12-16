@@ -1142,7 +1142,7 @@
       const ok = agenda().filter(e => e.status === 'accepted'), pad = n => String(n).padStart(2, '0');
       const f = iso => { const d = new Date(iso); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`; };
       const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DropMyInfo//prototype//KO', ...ok.flatMap(e => ['BEGIN:VEVENT', `UID:${e.id.replace('#', '-')}@dropmyinfo.local`, `DTSTART:${f(e.at)}`, `SUMMARY:${e.src === 'radar' ? D.DL[e.kind][1] + ' · ' + e.title : e.title}`, 'END:VEVENT']), 'END:VCALENDAR'].join('\r\n');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'drop-my-info.ics'; a.click(); toast(`일정 ${ok.length}개 내보냄`, 'calendar');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'memopond.ics'; a.click(); toast(`일정 ${ok.length}개 내보냄`, 'calendar');
     };
   }
 

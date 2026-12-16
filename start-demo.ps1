@@ -1,4 +1,4 @@
-﻿# Drop My Info 원클릭 실행 (Windows PowerShell)
+﻿# MEMOPOND 원클릭 실행 (Windows PowerShell)
 #   .\start-demo.ps1            내 자료(app\data)로 실행 + 브라우저 열기
 #   .\start-demo.ps1 -Demo      시연용 깨끗한 연못(app\demo-data)을 새로 만들고 샘플 자료를 넣은 뒤 리모컨과 함께 열기
 #   .\start-demo.ps1 -Fake      AI 없이(규칙 정리) 실행 — 로그인이 풀렸거나 인터넷이 불안할 때
@@ -55,5 +55,5 @@ if ($Demo -and $useSnap) {
 } elseif (-not $NoBrowser) {
     Start-Process $url
 }
-Write-Host "Drop My Info → $url   (끄려면 Ctrl+C)" -ForegroundColor Green
+Write-Host "MEMOPOND → $url   (끄려면 Ctrl+C)" -ForegroundColor Green
 Wait-Process -Id $srv.Id
